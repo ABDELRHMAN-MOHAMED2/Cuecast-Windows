@@ -1,0 +1,24 @@
+Cuecast for Windows
+Independent community port
+
+Original creator and founder of Cuecast for macOS
+Mohammed Fathy (@SecFathy)
+https://github.com/SecFathy
+https://github.com/SecFathy/Cuecast
+
+The original interface, icon and interaction design come from the macOS project.
+This port adapts the interface and replaces the native macOS backend with a
+Windows implementation. The original MIT copyright notice is in LICENSE.
+
+Upstream revision
+https://github.com/SecFathy/Cuecast/tree/0183658707825e4effafb3a645272bace8a28fed
+
+Windows dependencies
+- Microsoft Edge WebView2 hosts the local interface.
+  See licenses/WebView2-LICENSE.txt and licenses/WebView2-NOTICE.txt.
+- NAudio by Mark Heath provides microphone and WASAPI loopback capture.
+  See licenses/NAudio-LICENSE.txt.
+- FFmpeg and FFprobe are external tools, installed separately.
+  https://ffmpeg.org/
+
+This community edition is maintained independently of the original project.

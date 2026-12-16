@@ -10,6 +10,14 @@ Record a lesson while reading a script that stays out of the video. Cuecast for 
 
 ![Cuecast teleprompter editor on Windows with an Arabic sample script](docs/teleprompter.png)
 
+## Install on Windows 11 x64
+
+**[Download Setup.exe](https://github.com/ABDELRHMAN-MOHAMED2/Cuecast-Windows/releases/latest/download/Setup.exe)** · [Release notes and SHA-256](https://github.com/ABDELRHMAN-MOHAMED2/Cuecast-Windows/releases/latest)
+
+Run Setup, choose a writable folder and launch **Cuecast for Windows** from Start. No SDK or separate .NET installation is required. Keep the PC online during setup. It downloads approximately 161 MiB of verified FFmpeg tools and installs Microsoft WebView2 if missing. Setup is unsigned and Windows may show an unknown publisher warning. Compare `Get-FileHash .\Setup.exe` with `SHA256SUMS.txt` from the release.
+
+Your recordings, courses and local data are stored in `Recordings`, `Courses` and `Data` under the selected folder. Uninstall through **Settings → Apps → Installed apps**. Personal files stay in place.
+
 ## What you can do
 
 - Capture a display, one window or a selected area. Add a camera bubble, a countdown and a floating recording bar.

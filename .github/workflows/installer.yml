@@ -1,0 +1,60 @@
+name: Test Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'installer/**'
+      - '.github/workflows/installer.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Get pinned Inno Setup compiler
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP 'compiler.zip'
+          Invoke-WebRequest https://api.nuget.org/v3-flatcontainer/tools.innosetup/7.1.1/tools.innosetup.7.1.1.nupkg -OutFile $package
+          if ((Get-FileHash $package).Hash -ne '116CC1548C861F2F9BB9AEF9B3017ED834E49804B6435853A8B6BA2E8F76BA67') { throw 'Compiler checksum mismatch' }
+          Expand-Archive -LiteralPath $package -DestinationPath artifacts/compiler
+      - name: Build Setup.exe
+        shell: pwsh
+        run: ./installer/Build-Setup.ps1 -Compiler .\artifacts\compiler\tools\ISCC.exe
+      - name: Install online and check media tools
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'Cuecast Installer Test'
+          $log = Join-Path $env:RUNNER_TEMP 'install.log'
+          $argsList = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /DIR="' + $target + '" /LOG="' + $log + '"'
+          $p = Start-Process .\artifacts\release\Setup.exe -ArgumentList $argsList -PassThru -Wait
+          if ($p.ExitCode -ne 0) {
+            Get-Content -LiteralPath $log -Tail 35
+            throw "Setup failed with exit code $($p.ExitCode)"
+          }
+          $filters = & "$target\App\ffmpeg.exe" -hide_banner -filters
+          if ($LASTEXITCODE -ne 0 -or -not ($filters -match '\bgfxcapture\b')) { throw 'Missing gfxcapture' }
+          & "$target\App\ffprobe.exe" -version
+          if ($LASTEXITCODE -ne 0) { throw 'Missing FFprobe' }
+          if (-not (Test-Path "$target\App\Cuecast.exe")) { throw 'Missing Cuecast' }
+          New-Item -ItemType Directory -Path "$target\Recordings" -Force | Out-Null
+          Set-Content "$target\Recordings\keep.txt" 'test'
+          $uninst = Start-Process "$target\Uninstall\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait
+          if ($uninst.ExitCode -ne 0 -or (Test-Path "$target\App\Cuecast.exe")) { throw 'Uninstall failed' }
+          if (-not (Test-Path "$target\Recordings\keep.txt")) { throw 'User files removed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cuecast-Windows-installer
+          path: artifacts/release/
+          retention-days: 7
+          if-no-files-found: error

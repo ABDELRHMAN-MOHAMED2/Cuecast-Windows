@@ -4,6 +4,14 @@
 
 [English README](../README.md) · [حقوق المشروع](../CREDITS.txt) · [رخصة MIT](../LICENSE)
 
+## التثبيت على ويندوز 11 بمعمارية x64
+
+**[نزّل Setup.exe](https://github.com/ABDELRHMAN-MOHAMED2/Cuecast-Windows/releases/latest/download/Setup.exe)** · [تفاصيل الإصدار وبصمة الملف](https://github.com/ABDELRHMAN-MOHAMED2/Cuecast-Windows/releases/latest)
+
+افتح الملف، اختار مجلد تقدر تكتب فيه، وبعد التثبيت افتح **Cuecast for Windows** من قائمة Start. المثبّت بيضم ‎.NET‎. سيب الإنترنت شغّال أثناء التثبيت عشان ينزّل أدوات الفيديو تلقائيًا (حوالي 161 ميجابايت) ويثبّت WebView2 لو ناقص. الملف غير موقّع رقميًا، فممكن ويندوز يعرض تنبيه بناشر غير معروف. قارن بصمة الملف باستخدام `Get-FileHash .\Setup.exe` مع ملف `SHA256SUMS.txt` المرفق بالإصدار.
+
+لو استخدمت المثبّت، هتلاقي مجلدات `Recordings` و`Courses` و`Data` داخل مكان التثبيت اللي اخترته. إزالة البرنامج من إعدادات ويندوز بتسيب ملفاتك الشخصية في مكانها. المسارات اللي بتبدأ بـ `artifacts` تحت بتخص نسخة البناء من الكود.
+
 ## تشغيل المشروع من الكود
 
 على جهاز ويندوز 11 بمعمارية x64، ثبّت [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) و[WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). استخدم [نسخة FFmpeg الكاملة](https://www.gyan.dev/ffmpeg/builds/) اللي بتدعم `gfxcapture` و`libx264` و`libx265`. ضيف مكان `ffmpeg.exe` و`ffprobe.exe` إلى PATH أو حطّ الملفين في `artifacts\App`.
